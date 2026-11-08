@@ -42,6 +42,12 @@ async function relayFetch(url){
 /* ---------- scan logic ---------- */
 const auto = []; // {id,p,w,label,pass,detail,fix}
 function add(p,w,label,pass,detail,fix){ auto.push({p,w,label,pass,detail,fix}); }
+// Score caps: a critical failure limits the headline score however many basics pass.
+// Without this, a page hidden from every search engine (noindex) lost only 6 of 90 points,
+// and a page whose text only exists after JavaScript runs (napalisting.com) scored 53.
+// Caps: no visible text for crawlers 39, noindex 20, Google/Copilot AI answers switched off 60.
+const scoreCaps = []; // {max, why}
+function capScore(max, why){ scoreCaps.push({max, why}); }
 function skipCheck(p,label,what){ auto.push({p, w:0, skip:true, pass:false, label,
   detail:`NOT READABLE this run — our scanner couldn't fetch ${what} (a hiccup on our side, not yours). It may well exist; this check was NOT counted against your score, and we verify it by hand before your full report.`,
   fix:""}); }
@@ -113,7 +119,7 @@ function robotsBlocks(txt){
 }
 
 async function runScan(rawUrl){
-  auto.length = 0;
+  auto.length = 0; scoreCaps.length = 0;
   let url = rawUrl.trim();
   if(!/^https?:\/\//i.test(url)) url = "https://" + url;
   let origin;
@@ -293,6 +299,7 @@ async function runScan(rawUrl){
 
   const metaRobots = (doc.querySelector('meta[name="robots"]')||{content:""}).content || "";
   const noindex = /noindex/i.test(metaRobots);
+  if(noindex) capScore(20, "A noindex tag tells every search engine and AI tool to ignore your homepage.");
   const hasCanonical = !!doc.querySelector('link[rel="canonical"]');
   add("code", 6, "Indexable — no noindex tag", !noindex,
     noindex ? "A noindex meta tag is telling EVERY search engine and AI to ignore this page" :
@@ -301,6 +308,7 @@ async function runScan(rawUrl){
   log(noindex ? "bad" : "ok", noindex ? "CRITICAL: noindex tag found — invisible to all engines" : "Indexable — no noindex tag");
 
   const snippetBlocked = /nosnippet/i.test(metaRobots) || /max-snippet\s*:\s*0(?!\d)/i.test(metaRobots);
+  if(snippetBlocked) capScore(60, "Your page is set so Google can't show a preview of it, which also keeps it out of Google's AI answers.");
   add("code", 4, "Snippet-eligible (AI Overviews kill switch off)", !snippetBlocked,
     snippetBlocked ? "A nosnippet or max-snippet:0 directive is set — by Google's own rules this makes the page INELIGIBLE for AI Overviews and AI Mode" :
       "No nosnippet/max-snippet restrictions — eligible for AI answers per Google's documentation",
@@ -310,6 +318,7 @@ async function runScan(rawUrl){
   log(snippetBlocked ? "bad" : "ok", snippetBlocked ? "CRITICAL: snippet controls block AI Overviews eligibility" : "Snippet-eligible — no AI Overviews kill switch (Google)");
 
   const msBlocked = /noarchive/i.test(metaRobots);
+  if(msBlocked) capScore(60, "A noarchive tag excludes your page from Microsoft Copilot's answers.");
   const msLimited = /nocache/i.test(metaRobots);
   add("code", 4, "Copilot-eligible (Microsoft's AI kill switch off)", !msBlocked,
     msBlocked ? "A noarchive tag is set — by Microsoft's rules this EXCLUDES your content from Copilot answers entirely (not even a link). Many older sites carry this tag innocently: for 20 years it just hid the 'Cached' link. Now it erases you from Microsoft's AI." :
@@ -321,6 +330,7 @@ async function runScan(rawUrl){
     msLimited ? "nocache limits Copilot to snippet-only (Microsoft)" : "Copilot-eligible — no Microsoft AI kill switch");
 
   const jsOnly = bodyText.length < 400;
+  if(jsOnly) capScore(39, `AI crawlers see almost no text on your homepage (about ${bodyText.length} characters), because your words only appear after JavaScript runs.`);
   add("code", 6, "Content readable without JavaScript", !jsOnly,
     jsOnly ? `Only ${bodyText.length} characters of visible text in raw HTML — AI crawlers likely see a blank page` : `${Math.round(bodyText.length/100)/10}k characters of machine-readable text`,
     "Your words only show up after the page runs extra code, and most AI readers don't run that code, so to them your site looks almost empty (JavaScript-only rendering). Put your text in the page itself (static pages or server-side rendering).");
@@ -473,7 +483,10 @@ function computeScore(){
   let got = 0, max = 0;
   const per = {}; PILLARS.forEach(pl => per[pl.id] = {got:0, max:0, name:pl.name});
   auto.forEach(a => { if(a.skip) return; max += a.w; per[a.p].max += a.w; if(a.pass){ got += a.w; per[a.p].got += a.w; } });
-  return {score: max ? Math.round(got/max*100) : 0, per, max};
+  const raw = max ? Math.round(got/max*100) : 0;
+  const cap = scoreCaps.length ? Math.min(...scoreCaps.map(c => c.max)) : 100;
+  const capWhy = scoreCaps.filter(c => c.max === cap).map(c => c.why);
+  return {score: Math.min(raw, cap), raw, cap, capWhy, per, max};
 }
 function grade(s){
   if(s >= 85) return ["Agent-ready","You're in good shape. Re-check every few months; this changes fast."];
@@ -511,7 +524,7 @@ function showResults(locked){
   if(noScore()){ showNoScore(locked); return; }
   setGateMode(false);
   document.getElementById("r-noscore").hidden = true;
-  const {score, per} = computeScore();
+  const {score, per, raw, cap, capWhy} = computeScore();
   const [g, verdict] = grade(score);
   document.getElementById("r-head").textContent =
     `AO Score for ${scannedBiz || scannedUrl.replace(/^https?:\/\//,"")}`;
@@ -519,6 +532,13 @@ function showResults(locked){
   document.getElementById("r-score").textContent = score;
   document.getElementById("r-grade").textContent = g;
   document.getElementById("r-verdict").textContent = verdict;
+  const capEl = document.getElementById("r-cap");
+  if(capEl){
+    if(raw > cap){
+      capEl.textContent = `Score capped at ${cap}. ${capWhy[0]} The checks below earned ${raw}, but when this is broken the other basics don't make up for it.`;
+      capEl.hidden = false;
+    } else { capEl.hidden = true; }
+  }
   document.getElementById("ring").style.background =
     `conic-gradient(${score>=65?"var(--teal)":score>=40?"var(--amber)":"var(--red)"} ${score*3.6}deg, var(--line) 0deg)`;
   document.getElementById("r-pillars").innerHTML = PILLARS.map(pl => {
@@ -609,7 +629,8 @@ document.getElementById("gateform").addEventListener("submit", e => {
   const btn = document.getElementById("gbtn");
   const ns = noScore();
   btn.disabled = true; btn.textContent = ns ? "Sending…" : "Unlocking…";
-  const {score, per} = computeScore();
+  const {score, per, raw, cap, capWhy} = computeScore();
+  const capNote = (!ns && raw > cap) ? `\n(Capped at ${cap}: ${capWhy[0]} Points earned before the cap: ${raw}.)` : "";
   const failed = ns ? "not scanned (our scanner couldn't open the site)" : (auto.filter(a => !a.pass && !a.skip).map(a => a.label).join(" · ") || "none");
   const gname = leadName;
   const g = ns ? "Not scored" : grade(score)[0];
@@ -633,7 +654,7 @@ Be the Answer — aoaudit.com`
 
 Here is your AO snapshot (Answer Optimization) for ${scannedBiz || scannedUrl.replace(/^https?:\/\//,"")} (${scannedUrl.replace(/^https?:\/\//,"")}):
 
-SCORE: ${score}/100 — ${g}
+SCORE: ${score}/100 — ${g}${capNote}
 PILLARS: ${pillarsTxt}
 
 Your 3 biggest gaps:
@@ -654,6 +675,7 @@ Be the Answer — aoaudit.com`;
       website: scannedUrl,
       industry: scannedIndustry || "(not given)",
       score: ns ? "not scored" : String(score),
+      score_before_cap: ns ? "" : String(raw),
       grade: g,
       scan_status: ns ? (relayOutage ? "relay_outage" : "site_unreachable") : "scanned",
       pillars: pillarsTxt,

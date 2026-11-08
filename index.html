@@ -317,6 +317,7 @@ p{max-width:65ch}
 .upsell p{margin:0 auto 1.3rem;color:var(--dim)}
 
 .statsrc{margin:.6rem auto 0}
+.capnote{margin:.7rem 0 0;padding:.65rem .9rem;border-left:3px solid var(--amber);background:#fff1ec;border-radius:0 8px 8px 0;font-size:.92rem;color:var(--ink)}
 .noscore-box{border-left:3px solid var(--blue);background:#e8f0fe;border-radius:0 10px 10px 0;padding:1.1rem 1.3rem;margin:1.2rem 0}
 .noscore-box p{margin:0;font-size:1.02rem}
 #results.noscore .scorecard,#results.noscore .findings,#results.noscore .fixes,#results.noscore .upsell,#results.noscore .rescan{display:none}
@@ -426,6 +427,7 @@ fbq('init','1034023492870678');fbq('track','PageView');
     <div>
       <p class="grade" id="r-grade"></p>
       <p class="dim" id="r-verdict" style="font-size:.95rem"></p>
+      <p class="capnote" id="r-cap" hidden></p>
       <div class="pbars" id="r-pillars"></div>
     </div>
   </div>
@@ -534,7 +536,7 @@ fbq('init','1034023492870678');fbq('track','PageView');
   <p style="margin-top:1.2rem;opacity:.75"><a href="https://tools.launchllama.co?utm_source=badge&utm_medium=referral" target="_blank" rel="noopener noreferrer"><img src="https://tools.launchllama.co/featured-badge-white.png?v=2" alt="As seen on Launch Llama Newsletter" width="140" height="35" loading="lazy" style="width:140px;height:auto"></a></p>
 </div></footer>
 
-<script src="scanner.js?v=20261108a" defer></script>
+<script src="scanner.js?v=20261108b" defer></script>
 <script type="module">
 try {
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
