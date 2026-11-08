@@ -141,7 +141,18 @@ async function runScan(rawUrl){
   upd(l, "ok", `Fetched ${url} (${Math.round(page.text.length/1024)} KB of HTML)`);
 
   const doc = new DOMParser().parseFromString(page.text, "text/html");
-  const bodyText = (doc.body ? doc.body.textContent : "").replace(/\s+/g," ").trim();
+  // Visible text only. body.textContent also returns the contents of <script>, <style> and <noscript>
+  // blocks, so a JS-rendered page that ships a large inline data script (e.g. a preloaded app state)
+  // looked like it had real text. That scored "content readable without JavaScript", pricing,
+  // booking and freshness as passes on a page whose visible text was ~200 characters.
+  // Found 2026-11-08 scanning napalisting.com: 77 live, 53 once only visible text counted.
+  const visibleText = root => {
+    if(!root) return "";
+    const c = root.cloneNode(true);
+    c.querySelectorAll("script,style,noscript,template").forEach(n => n.remove());
+    return c.textContent;
+  };
+  const bodyText = visibleText(doc.body).replace(/\s+/g," ").trim();
   const htmlLower = page.text.toLowerCase();
 
   /* Loop deeper: follow up to 2 key interior pages so pricing/FAQ/booking claims
@@ -167,7 +178,7 @@ async function runScan(rawUrl){
   }
   const pageDocs = [{u: url, d: doc}, ...interior];
   const pathOf = x => { try{ return new URL(x).pathname || "/"; }catch(e){ return x; } };
-  const textOf = d => (d.body ? d.body.textContent : "").replace(/\s+/g," ");
+  const textOf = d => visibleText(d.body).replace(/\s+/g," ");
   upd(l, "ok", interior.length
     ? `Also scanned ${interior.length} interior page(s): ${interior.map(p=>pathOf(p.u)).join(", ")}`
     : "No key interior pages reachable \u2014 judging from the homepage");
@@ -351,7 +362,8 @@ async function runScan(rawUrl){
     "Turn your section headings into the questions customers really ask, and answer each one right below in a few plain sentences (question-style headings with answer-first paragraphs). AI tools tend to quote short, direct answers like that.");
 
   const year = new Date().getFullYear().toString();
-  const fresh = htmlLower.includes(year) || doc.querySelector("time") !== null || ld.some(o => o.dateModified || o.datePublished);
+  // Year must appear in visible text or a meta tag; a bare match anywhere in the raw HTML also hit inline data scripts.
+  const fresh = bodyText.includes(year) || [...doc.querySelectorAll("meta")].some(m => (m.getAttribute("content")||"").includes(year)) || doc.querySelector("time") !== null || ld.some(o => o.dateModified || o.datePublished);
   add("content", 4, "Freshness signals (dates, current year)", fresh,
     fresh ? "Current-year or dated content detected" : "No visible dates or current-year references found",
     "Show when your page was last updated and keep the info current, so customers and machines can tell it's still true (visible dates, plus dateModified in your schema).");
