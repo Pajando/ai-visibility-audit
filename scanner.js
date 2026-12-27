@@ -1,6 +1,11 @@
 
 /* ====== CONFIG ====== */
-const LEAD_ENDPOINT = "https://formsubmit.co/ajax/3bd8ef4252086e696e8c59cd240104e9";
+/* Leads go to the "AO Audit leads" Google Form (aojedamedia account). It fills a Sheet, and its Apps Script
+   emails Alejandro, the visitor, and the report robot. The page can't read Google's reply, so after any
+   change to the form, send a test and look at the Sheet. */
+const LEAD_ENDPOINT = "https://docs.google.com/forms/d/e/1FAIpQLSfWv_BrX5APtx9LIaAOFRBIzgoV8t1yAP9FjupgQoMKpsUWaw/formResponse";
+const LEAD_FIELD = { email:"entry.1814609268", name:"entry.979339162", business:"entry.1820178863",
+  website:"entry.647972940", score:"entry.1288867534", report:"entry.653034700" };
 const BUY_URL = "https://aoaudit.gumroad.com/l/playbook";
 /* ==================== */
 
@@ -623,92 +628,55 @@ document.getElementById("gateform").addEventListener("submit", e => {
   const gerr = document.getElementById("gerr");
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ gerr.textContent = "Please enter a valid email address."; return; }
   gerr.textContent = "";
-  if(typeof gtag === "function") gtag("event", "generate_lead", {method: "report_gate"});
-  if(typeof fbq === "function") fbq("track", "Lead");
   const leadName = document.getElementById("g-name").value.trim();
   const btn = document.getElementById("gbtn");
   const ns = noScore();
   btn.disabled = true; btn.textContent = ns ? "Sending…" : "Unlocking…";
-  const {score, per, raw, cap, capWhy} = computeScore();
-  const capNote = (!ns && raw > cap) ? `\n(Capped at ${cap}: ${capWhy[0]} Points earned before the cap: ${raw}.)` : "";
-  const failed = ns ? "not scanned (our scanner couldn't open the site)" : (auto.filter(a => !a.pass && !a.skip).map(a => a.label).join(" · ") || "none");
+  const {score, per} = computeScore();
   const gname = leadName;
   const g = ns ? "Not scored" : grade(score)[0];
-  const pillarsTxt = ns ? "not scanned" : PILLARS.map(pl => `${pl.name} ${per[pl.id].max?Math.round(per[pl.id].got/per[pl.id].max*100):0}%`).join(" · ");
-  const wins = [...auto.filter(a => !a.pass && !a.skip).sort((a,b) => b.w - a.w)].slice(0,3);
-  const site = scannedUrl.replace(/^https?:\/\//,"");
-  const autoreply = ns ?
-`Hi ${gname || "there"},
-
-Thanks for asking us to check ${scannedBiz || site} (${site}).
-
-Our scanner couldn't open your site this time. That doesn't mean AI can't read it. It means our scanner couldn't get in, so we didn't give you a score.
-
-We'll open your site by hand and email you what we find.
-
-Talk soon,
-Alejandro
-Be the Answer — aoaudit.com`
-  :
-`Hi ${gname || "there"},
-
-Here is your AO snapshot (Answer Optimization) for ${scannedBiz || scannedUrl.replace(/^https?:\/\//,"")} (${scannedUrl.replace(/^https?:\/\//,"")}):
-
-SCORE: ${score}/100 — ${g}${capNote}
-PILLARS: ${pillarsTxt}
-
-Your 3 biggest gaps:
-${wins.length ? wins.map((f,n) => `${n+1}. ${f.fix}`).join("\n") : "Your verified on-page checks all pass \u2014 the full report focuses on the profile, review, and AI-mention items we confirm with you directly."}
-
-Your full illustrated AO Report — every finding explained, charts, and your prioritized 30-day fix plan — is being prepared now and will arrive in this inbox within 48 hours.
-
-Talk soon,
-Alejandro
-Be the Answer — aoaudit.com`;
-  fetch(LEAD_ENDPOINT, {
-    method:"POST",
-    headers:{"Content-Type":"application/json","Accept":"application/json"},
-    body: JSON.stringify({
-      name: gname,
-      email,
-      business: scannedBiz || "(not given)",
-      website: scannedUrl,
-      industry: scannedIndustry || "(not given)",
-      score: ns ? "not scored" : String(score),
-      score_before_cap: ns ? "" : String(raw),
-      grade: g,
-      scan_status: ns ? (relayOutage ? "relay_outage" : "site_unreachable") : "scanned",
-      pillars: pillarsTxt,
-      failed_checks: failed,
-      next_action: relayOutage
-        ? "RELAY OUTAGE during their scan — automated checks are missing. Run the full scan manually, then send their PDF report within 48 hours"
-        : ns
-        ? "SCANNER COULDN'T OPEN THEIR SITE (down, or it turns away automated readers). No score was shown. Run the scan manually, then email them what you find"
-        : "Send their full PDF report within 48 hours",
-      report_json: JSON.stringify({
-        business: scannedBiz, site: scannedUrl.replace(/^https?:\/\//,"").replace(/\/$/,""),
-        name: gname, email, score: ns ? null : score, grade: ns ? null : g, relay_outage: relayOutage,
-        scan_status: ns ? (relayOutage ? "relay_outage" : "site_unreachable") : "scanned",
-        pillars: ns ? null : Object.fromEntries(PILLARS.map(pl =>
-          [pl.name, per[pl.id].max ? Math.round(per[pl.id].got/per[pl.id].max*100) : 0])),
-        blocked: lastBlocked,
-        findings: [
-          ...auto.map(a => [a.label, a.skip ? "verify" : a.pass ? "pass" : "fail", a.detail])
-        ],
-        self_reported: MQS.map((q,i) => [q.t.replace("Live test: ",""),
-          manswers[i]==="yes" ? "yes" : manswers[i]==="no" ? "no" : "unsure", q.h, q.fix]),
-        fixes: [...auto.filter(a => !a.pass && !a.skip).map(a => ({t:a.label, f:a.fix, w:a.w}))]
-               .sort((a,b) => b.w - a.w).slice(0,5)
-      }),
-      _subject: ns
-        ? `AO Audit lead — ${scannedBiz || site} — couldn't scan, run it manually`
-        : `AO Audit lead — ${scannedBiz || site} scored ${score}`,
-      _template: "table",
-      _autoresponse: autoreply
+  const report = JSON.stringify({
+    business: scannedBiz, site: scannedUrl.replace(/^https?:\/\//,"").replace(/\/$/,""),
+    name: gname, email, score: ns ? null : score, grade: ns ? null : g, relay_outage: relayOutage,
+    scan_status: ns ? (relayOutage ? "relay_outage" : "site_unreachable") : "scanned",
+    pillars: ns ? null : Object.fromEntries(PILLARS.map(pl =>
+      [pl.name, per[pl.id].max ? Math.round(per[pl.id].got/per[pl.id].max*100) : 0])),
+    blocked: lastBlocked,
+    findings: [
+      ...auto.map(a => [a.label, a.skip ? "verify" : a.pass ? "pass" : "fail", a.detail])
+    ],
+    self_reported: MQS.map((q,i) => [q.t.replace("Live test: ",""),
+      manswers[i]==="yes" ? "yes" : manswers[i]==="no" ? "no" : "unsure", q.h, q.fix]),
+    fixes: [...auto.filter(a => !a.pass && !a.skip).map(a => ({t:a.label, f:a.fix, w:a.w}))]
+           .sort((a,b) => b.w - a.w).slice(0,5)
+  });
+  const send = () => fetch(LEAD_ENDPOINT, {
+    method:"POST", mode:"no-cors", signal: AbortSignal.timeout(12000),
+    body: new URLSearchParams({
+      [LEAD_FIELD.email]: email,
+      [LEAD_FIELD.name]: gname,
+      [LEAD_FIELD.business]: scannedBiz || "",
+      [LEAD_FIELD.website]: scannedUrl,
+      [LEAD_FIELD.score]: ns ? "not scored" : String(score),
+      [LEAD_FIELD.report]: report
     })
-  }).catch(()=>{}).finally(() => {
-    btn.disabled = false; btn.textContent = ns ? "Send it" : "Send it & unlock my report";
+  });
+  // retry once, but not after a timeout: that lead may have landed, and a second copy means a second report
+  send().catch(err => { if(err.name === "TimeoutError") throw err; return send(); }).then(() => {
+    if(typeof gtag === "function") gtag("event", "generate_lead", {method: "report_gate"});
+    if(typeof fbq === "function") fbq("track", "Lead");
     showResults(false);
+  }).catch(err => {
+    // say so instead of pretending: a lead that didn't send used to vanish without a word
+    console.error("Lead not sent:", err);
+    const msg = "We couldn't send that. Check your connection and try again, or email alejandro@ojedaworks.com and we'll take it from there.";
+    if(ns){ gerr.textContent = msg; return; }
+    showResults(false);
+    const note = document.getElementById("r-sendfail");
+    note.textContent = "Here are your results, but your email didn't reach us, so the full report won't arrive. Email alejandro@ojedaworks.com and we'll send it.";
+    note.hidden = false;
+  }).finally(() => {
+    btn.disabled = false; btn.textContent = ns ? "Send it" : "Send it & unlock my report";
   });
 });
 
