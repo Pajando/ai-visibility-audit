@@ -68,7 +68,7 @@
      "name": "Does my business need LocalBusiness schema specifically?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "My take: use it if customers come to you, or you go to them in a set area. If you work fully online with no place customers visit, Organization is the more honest type. This site is an example: The AO Audit has no storefront, so its homepage uses Organization schema. And keep Google's own line in mind: you don't need special markup to appear in its AI features."
+      "text": "My take: use it if customers come to you, or you go to them in a set area. If you work fully online with no place customers visit, Organization is the more honest type. This site is an example: Ojeda Works has no storefront, so its homepage uses Organization schema. And keep Google's own line in mind: you don't need special markup to appear in its AI features."
      }
     },
     {
@@ -76,7 +76,7 @@
      "name": "How do I check if AI crawlers can reach my website?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Open yoursite.com/robots.txt in a browser. If it's blank or missing, crawlers are allowed by default. If it lists rules, see whether OAI-SearchBot, PerplexityBot, Claude-SearchBot or Claude-User are blocked. Also check your security service: Cloudflare announced on July 1, 2025 that it blocks AI crawlers by default for new domains unless the owner allows them. A free AO Audit checks your robots.txt for AI crawlers, plus your schema and page text, in about 60 seconds."
+      "text": "Open yoursite.com/robots.txt in a browser. If it's blank or missing, crawlers are allowed by default. If it lists rules, see whether OAI-SearchBot, PerplexityBot, Claude-SearchBot or Claude-User are blocked. Also check your security service: Cloudflare announced on July 1, 2025 that it blocks AI crawlers by default for new domains unless the owner allows them. A free Ojeda Works scan checks your robots.txt for AI crawlers, plus your schema and page text, in about 60 seconds."
      }
     }
    ]
@@ -110,13 +110,13 @@ fbq('init','1034023492870678');fbq('track','PageView');
 <body>
 <div class="band"></div><div class="strip"></div>
 <nav style="position:sticky;top:0;z-index:50;background:#f7f9fc;border-bottom:1px solid #e3eaf3;display:flex;justify-content:space-between;align-items:center;padding:.7rem 1.4rem;font-family:'IBM Plex Sans',system-ui,sans-serif">
-  <a href="https://aoaudit.com/" style="font-weight:800;color:#0f2137;text-decoration:none;font-size:1.05rem">&#8592; The AO Audit</a>
+  <a href="https://aoaudit.com/" style="font-weight:800;color:#0f2137;text-decoration:none;font-size:1.05rem">&#8592; Ojeda Works</a>
   <a href="https://aoaudit.com/#scanform" style="background:#f43d00;color:#fff;font-weight:600;padding:.5rem 1.1rem;border-radius:7px;text-decoration:none;font-size:.92rem">Scan my website &#8594;</a>
 </nav>
 <div class="wrap">
 <p class="kicker">Three things, not a vibe</p>
 <h1>Customers ask AI who to call. Can it even read your website?</h1>
-<p class="byline">By Alejandro Ojeda · The AO Audit · August 6, 2026</p>
+<p class="byline">By Alejandro Ojeda · Ojeda Works · August 6, 2026</p>
 
 <div class="card"><p style="margin:0">A customer asks ChatGPT, Perplexity or Google for a bakery in Napa. If those tools can't reach your site, your site can't be part of the answer. If they can reach it but can't find your hours or prices, they have less to go on. Three things you can check: 1) the bots that fetch pages for AI answers are allowed in, 2) your page says plainly what you are, where you are and what you offer, 3) your real prices, hours and answers are written as text. My take: most owners can check all three without a developer.</p></div>
 
@@ -137,7 +137,7 @@ fbq('init','1034023492870678');fbq('track','PageView');
   "telephone": "+1-707-555-0100",
   "openingHours": "Mo-Sa 07:00-16:00"
 }</pre>
-<p>Schema.org defines <strong>LocalBusiness</strong> as "A particular physical business or branch of an organization" (<a href="https://schema.org/LocalBusiness">schema.org</a>). My take: if customers walk in, or you drive to them in a set area, it fits. If you work fully online with no place customers visit, <strong>Organization</strong> is the more honest label. This site is an example: The AO Audit has no storefront, so its homepage schema uses Organization, not LocalBusiness.</p>
+<p>Schema.org defines <strong>LocalBusiness</strong> as "A particular physical business or branch of an organization" (<a href="https://schema.org/LocalBusiness">schema.org</a>). My take: if customers walk in, or you drive to them in a set area, it fits. If you work fully online with no place customers visit, <strong>Organization</strong> is the more honest label. This site is an example: Ojeda Works has no storefront, so its homepage schema uses Organization, not LocalBusiness.</p>
 
 <h2>The other half: can AI crawlers even reach you?</h2>
 <p>Open <code>yoursite.com/robots.txt</code> in a browser. If it's blank or missing, crawlers are allowed by default. If it lists rules, look for the bots that fetch pages for AI answers: <strong>OAI-SearchBot</strong> (ChatGPT search), <strong>PerplexityBot</strong>, <strong>Claude-SearchBot</strong> and <strong>Claude-User</strong>. OpenAI says: "To make a website eligible for inclusion, allow OAI-Searchbot to crawl the site" (<a href="https://help.openai.com/en/articles/9237897">OpenAI Help</a>). Perplexity says PerplexityBot "is designed to surface and link websites in search results" (<a href="https://docs.perplexity.ai/guides/bots">Perplexity docs</a>). Anthropic says blocking Claude-SearchBot may reduce your visibility in its search results (<a href="https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler">Anthropic</a>). GPTBot, ClaudeBot and Google-Extended are different: they control AI training. Google says Google-Extended "does not impact a site's inclusion in Google Search" (<a href="https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers">Google</a>).</p>
@@ -167,11 +167,11 @@ Sitemap: https://aoaudit.com/sitemap.xml</pre>
 <h3>What is structured data for a local business?</h3>
 <p>A block of code, usually JSON-LD, that states your business facts in a form machines read directly: name, address, phone, hours and type of business. Schema.org defines LocalBusiness as "A particular physical business or branch of an organization." If you have no place customers visit, Organization is the more honest type. My take: pick the type that tells the truth about your business.</p>
 <h3>Does my business need LocalBusiness schema specifically?</h3>
-<p>My take: use it if customers come to you, or you go to them in a set area. If you work fully online with no place customers visit, Organization is the more honest type. This site is an example: The AO Audit has no storefront, so its homepage uses Organization schema. And keep Google's own line in mind: you don't need special markup to appear in its AI features.</p>
+<p>My take: use it if customers come to you, or you go to them in a set area. If you work fully online with no place customers visit, Organization is the more honest type. This site is an example: Ojeda Works has no storefront, so its homepage uses Organization schema. And keep Google's own line in mind: you don't need special markup to appear in its AI features.</p>
 <h3>How do I check if AI crawlers can reach my website?</h3>
-<p>Open yoursite.com/robots.txt in a browser. If it's blank or missing, crawlers are allowed by default. If it lists rules, see whether OAI-SearchBot, PerplexityBot, Claude-SearchBot or Claude-User are blocked. Also check your security service: Cloudflare announced on July 1, 2025 that it blocks AI crawlers by default for new domains unless the owner allows them. A free AO Audit checks your robots.txt for AI crawlers, plus your schema and page text, in about 60 seconds.</p>
+<p>Open yoursite.com/robots.txt in a browser. If it's blank or missing, crawlers are allowed by default. If it lists rules, see whether OAI-SearchBot, PerplexityBot, Claude-SearchBot or Claude-User are blocked. Also check your security service: Cloudflare announced on July 1, 2025 that it blocks AI crawlers by default for new domains unless the owner allows them. A free Ojeda Works scan checks your robots.txt for AI crawlers, plus your schema and page text, in about 60 seconds.</p>
 
-<footer>The AO Audit · Answer Optimization (AO) · <a href="https://aoaudit.com/">aoaudit.com</a> · Start here: <a href="what-is-answer-optimization.html">what is Answer Optimization (AO)?</a> · Related: <a href="llms-txt-file.html">llms.txt, explained with a real example</a> · <a href="website-audit-and-rebuild.html">get your whole website audited, or rebuilt from $497</a> · <a href="ai-visibility.html">check your AI visibility free</a> · From our logs: <a href="self-audit.html">our own failing grade</a>.</footer>
+<footer>Ojeda Works · Answer Optimization (AO) · <a href="https://aoaudit.com/">aoaudit.com</a> · Start here: <a href="what-is-answer-optimization.html">what is Answer Optimization (AO)?</a> · Related: <a href="llms-txt-file.html">llms.txt, explained with a real example</a> · <a href="website-audit-and-rebuild.html">get your whole website audited, or rebuilt from $497</a> · <a href="ai-visibility.html">check your AI visibility free</a> · From our logs: <a href="self-audit.html">our own failing grade</a>.</footer>
 </div>
 </body>
 </html>

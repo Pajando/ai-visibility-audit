@@ -39,7 +39,7 @@ PAGE = Template("""<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>The AO Audit</title>
+<title>Ojeda Works</title>
 <link rel="canonical" href="${site}${dest}">
 <!-- GA4 only. No Meta Pixel here on purpose: this URL names the prospect. -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=${ga4}"></script>
@@ -74,7 +74,7 @@ PAGE = Template("""<!DOCTYPE html>
 </head>
 <body>
 <div class="w">
-  <p class="k">The AO Audit</p>
+  <p class="k">Ojeda Works</p>
   <p>One moment&hellip;</p>
   <p><a href="${target_html}">Continue &rarr;</a></p>
 </div>
