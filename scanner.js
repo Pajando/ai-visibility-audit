@@ -1,6 +1,6 @@
 
 /* ====== CONFIG ====== */
-/* Leads go to the "AO Audit leads" Google Form (aojedamedia account). It fills a Sheet, and its Apps Script
+/* Leads go to the "Ojeda Works - Website check leads" Google Form (aojedamedia account). It fills a Sheet, and its Apps Script
    emails Alejandro, the visitor, and the report robot. The page can't read Google's reply, so after any
    change to the form, send a test and look at the Sheet. */
 const LEAD_ENDPOINT = "https://docs.google.com/forms/d/e/1FAIpQLSfWv_BrX5APtx9LIaAOFRBIzgoV8t1yAP9FjupgQoMKpsUWaw/formResponse";
