@@ -482,6 +482,9 @@ function noScore(){
   // never turn "we couldn't look" into a grade: a 0 here would be a false "invisible" verdict
   return scanFailed || computeScore().max === 0;
 }
+// Checks that cap the whole score (see capScore) come first in every fix list, whatever their own points.
+const CAPS_SCORE = /noindex|kill switch|without JavaScript/;
+const urgency = (label, w) => w + (CAPS_SCORE.test(label) ? 100 : 0);
 function computeScore(){
   // AO Score counts ONLY verified automated checks — never self-reported answers,
   // and never penalizes a check we couldn't read (skips excluded from the denominator).
@@ -562,7 +565,7 @@ function showResults(locked){
   const missedAuto = auto.filter(a => !a.pass && !a.skip).map(a => ({w:a.w, t:a.label, fix:a.fix, self:false}));
   const missedMan = MQS.map((q,i) => ({w:q.w, t:q.t.replace("Live test: ","").replace("[your category]", scannedIndustry || "[your category]"), fix:q.fix, a:manswers[i], self:true}))
     .filter(q => q.a !== "yes");
-  const missed = [...missedAuto, ...missedMan].sort((a,b) => b.w - a.w).slice(0,5);
+  const missed = [...missedAuto, ...missedMan].sort((a,b) => urgency(b.t, b.w) - urgency(a.t, a.w)).slice(0,5);
   document.getElementById("r-fixes").innerHTML =
     missed.length === 0
     ? `<h3>No verified gaps found. Seriously impressive.</h3><p class="dim">Re-audit monthly — AI surfaces change fast.</p>`
@@ -648,7 +651,7 @@ document.getElementById("gateform").addEventListener("submit", e => {
     self_reported: MQS.map((q,i) => [q.t.replace("Live test: ",""),
       manswers[i]==="yes" ? "yes" : manswers[i]==="no" ? "no" : "unsure", q.h, q.fix]),
     fixes: [...auto.filter(a => !a.pass && !a.skip).map(a => ({t:a.label, f:a.fix, w:a.w}))]
-           .sort((a,b) => b.w - a.w).slice(0,5)
+           .sort((a,b) => urgency(b.t, b.w) - urgency(a.t, a.w)).slice(0,5)
   });
   const send = () => fetch(LEAD_ENDPOINT, {
     method:"POST", mode:"no-cors", signal: AbortSignal.timeout(12000),
